@@ -1,12 +1,15 @@
+import { ICONS } from "../utils/icons.js";
+import { escapeHtml } from "../utils/dom.js";
+
 export function searchAll(query, state) {
   const q = query.trim().toLowerCase();
   if (!q) return [];
 
   const results = [];
-  // Search loaded acts and sections
+
   Object.entries(state.actDataCache).forEach(([actId, actData]) => {
-    actData.chapters.forEach((chapter) => {
-      chapter.sections.forEach((section) => {
+    (actData.chapters || []).forEach((chapter) => {
+      (chapter.sections || []).forEach((section) => {
         const hay = `${section.section_no} ${section.title} ${actData.title} ${actData.short_name}`.toLowerCase();
         if (hay.includes(q)) {
           results.push({
@@ -21,11 +24,13 @@ export function searchAll(query, state) {
     });
   });
 
-  // Also match acts from country indexes if not yet opened
-  Object.values(state.actsByCountry).flat().forEach((act) => {
-    if (`${act.title} ${act.short_name} ${(act.keywords || []).join(" ")}`.toLowerCase().includes(q)) {
-      results.push({ type: "act", act });
-    }
+  Object.entries(state.actsByCountry).forEach(([countryId, acts]) => {
+    (acts || []).forEach((act) => {
+      const hay = `${act.title} ${act.short_name} ${act.category || ""} ${(act.keywords || []).join(" ")}`.toLowerCase();
+      if (hay.includes(q)) {
+        results.push({ type: "act", countryId, act });
+      }
+    });
   });
 
   return results.slice(0, 50);
@@ -33,13 +38,18 @@ export function searchAll(query, state) {
 
 export function renderSearchResults(container, query, results, handlers) {
   if (!results.length) {
-    container.innerHTML = `<div class="empty-state">No results found for "<strong>${query}</strong>".</div>`;
+    container.innerHTML = `
+      <div class="empty-state">
+        <span class="empty-icon">${ICONS.search}</span>
+        <span>No results found for <strong>"${escapeHtml(query)}"</strong>.</span>
+      </div>
+    `;
     return;
   }
 
   container.innerHTML = `
     <div class="grid-header">
-      <h2>Search Results (${results.length})</h2>
+      <h2>${ICONS.search}<span>Search Results (${results.length})</span></h2>
     </div>
     <div class="search-results-list" id="searchResultsList"></div>
   `;
@@ -48,24 +58,37 @@ export function renderSearchResults(container, query, results, handlers) {
   results.forEach((item) => {
     const row = document.createElement("div");
     row.className = "search-result-row";
+    row.setAttribute("role", "button");
+    row.tabIndex = 0;
+
     if (item.type === "section") {
       row.innerHTML = `
-        <div>
-          <div style="font-weight:600;">${item.section.title}</div>
-          <div class="card-meta">${item.actTitle} • Chapter ${item.chapter.chapter_no}</div>
+        <div class="row-main">
+          <div class="row-title">${escapeHtml(item.section.title)}</div>
+          <div class="card-meta">${escapeHtml(item.actTitle)} &bull; Chapter ${escapeHtml(item.chapter.chapter_no)}</div>
         </div>
-        <span class="sec-badge">Sec ${item.section.section_no}</span>
+        <div class="row-actions">
+          <span class="sec-badge">Sec ${escapeHtml(item.section.section_no)}</span>
+          <span class="section-row-arrow">${ICONS.chevronRight}</span>
+        </div>
       `;
-      row.addEventListener("click", () => handlers.onOpenSection(item));
+      const open = () => handlers.onOpenSection(item);
+      row.addEventListener("click", open);
+      row.addEventListener("keydown", (e) => { if (e.key === "Enter") open(); });
     } else {
       row.innerHTML = `
-        <div>
-          <div style="font-weight:600;">${item.act.title}</div>
-          <div class="card-meta">${item.act.act_no} • ${item.act.sections_count} Sections</div>
+        <div class="row-main">
+          <div class="row-title">${escapeHtml(item.act.title)}</div>
+          <div class="card-meta">${escapeHtml(item.act.act_no || "")} &bull; ${escapeHtml(item.act.sections_count ?? 0)} Sections</div>
         </div>
-        <span class="sec-badge">Act</span>
+        <div class="row-actions">
+          <span class="sec-badge">Act</span>
+          <span class="section-row-arrow">${ICONS.chevronRight}</span>
+        </div>
       `;
-      row.addEventListener("click", () => handlers.onOpenAct(item.act));
+      const open = () => handlers.onOpenAct(item.countryId, item.act);
+      row.addEventListener("click", open);
+      row.addEventListener("keydown", (e) => { if (e.key === "Enter") open(); });
     }
     list.appendChild(row);
   });
