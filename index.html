@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bare Acts Hub — Student Legal Reader</title>
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/reader.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="toggleSidebarBtn" class="icon-btn" title="Toggle Library Sidebar" aria-label="Toggle Sidebar"></button>
+        <div class="brand" id="brandHomeBtn" role="button" tabindex="0">
+          <span class="brand-icon" id="brandIcon"></span>
+          <span class="brand-title">Bare Acts Hub</span>
+          <span class="brand-badge">Student Edition</span>
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <div class="search-pill">
+          <span class="search-icon" id="searchIcon"></span>
+          <input
+            type="text"
+            id="globalSearchInput"
+            placeholder="Search section no. (e.g. 138), act name, or keyword..."
+            autocomplete="off"
+          />
+          <button id="clearSearchBtn" class="clear-btn hidden" title="Clear search">&times;</button>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button id="recentBtn" class="icon-btn" title="Recently Viewed" aria-label="Recently Viewed"></button>
+        <button id="bookmarksBtn" class="icon-btn" title="Bookmarks" aria-label="Bookmarks"></button>
+        <button id="themeBtn" class="icon-btn" title="Switch Theme (Light / Sepia / Dark)" aria-label="Switch Theme"></button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <!-- Collapsible Explorer Sidebar -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+          <span class="sidebar-title">Explore Library</span>
+          <span class="sidebar-pill" id="countryCountBadge">0</span>
+        </div>
+        <nav class="sidebar-tree" id="sidebarTree">
+          <div class="loading-state">Loading library...</div>
+        </nav>
+      </aside>
+
+      <!-- Main Content Panel -->
+      <main class="main-panel" id="mainPanel">
+        <div class="breadcrumb-bar" id="breadcrumbBar"></div>
+        <div class="content-area" id="contentArea">
+          <div class="loading-state">Connecting to Bare Acts Database...</div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
